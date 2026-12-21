@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh" data-mode="demo"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DraftAtlas · BO5 战术室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 24% 0,#10243c,transparent 50%),#080e18;color:#edf3ff;font:14px/1.5 Inter,Arial,"Noto Sans CJK SC",sans-serif;--muted:#95a7bf;--line:#26354a;--sky:#59ccff;--rose:#ff7889;--gold:#f4cc85;--tone:var(--sky)}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:8px 13px}button:hover:not(:disabled){border-color:var(--tone);filter:brightness(1.2)}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:2px solid white}h1,h2,p{margin:0}h2{font-size:16px}small,.muted{color:var(--muted);font-size:12px}b,strong{font-weight:650}.row,header,nav,.between{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}header{height:66px;padding:0 3.2%;background:#0a111df0;border-bottom:1px solid var(--line);gap:27px}header h1{letter-spacing:-1px;font-size:23px}header svg{width:32px}header .row{gap:8px}.spacer{flex:1}header button{font-size:13px}button.flat{border:0;color:#b7c7db;padding:6px}.badge,em{color:var(--gold);background:#e5b04c12;border:1px solid #dea85840;font-size:11px;padding:3px 9px;border-radius:5px;font-style:normal}main{max-width:1570px;margin:auto;padding:0 3.2% 20px}.scoreboard{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:4%;padding:23px 0 18px}.logo{width:54px;filter:drop-shadow(0 0 12px #44bfff46)}.club{display:flex;align-items:center;justify-content:flex-end;gap:18px;color:var(--sky)}.club:last-child{flex-direction:row-reverse;text-align:right;color:var(--rose)}.club b{color:white;font-size:clamp(16px,1.5vw,23px);letter-spacing:.3px}.club small{display:block;letter-spacing:1.6px;color:inherit;font-weight:bold}#score{text-align:center}#score strong{display:block;font:700 36px/1.1 Arial;letter-spacing:4px}#score small{font-size:10px;letter-spacing:2.4px}.games{justify-content:center;gap:5px}.games button{font:bold 11px Arial;padding:5px 12px;border-radius:4px;color:var(--muted);letter-spacing:.7px}.games .now{background:#253950;color:white;border-color:#56718d}.games .won{color:var(--tone)}.steps{display:flex;gap:5px;align-items:center;margin:20px 0}.steps i{height:5px;background:var(--c);opacity:.21;flex:1;border-radius:3px}.steps i.done{opacity:.92}.steps i.active{height:9px;opacity:1;box-shadow:0 0 12px var(--c);border:1px solid white}.steps i:nth-child(6),.steps i:nth-child(12),.steps i:nth-child(16){margin-right:10px}
+.layout{display:grid;grid-template-columns:23fr 47fr 30fr;gap:16px}.panel{border:1px solid var(--line);background:#101a29;border-radius:13px;min-width:0;overflow:hidden}.sides{display:grid;gap:12px;min-width:0}.lineup{padding:13px 15px 10px;background:linear-gradient(125deg,color-mix(in srgb,var(--c) 9%,#0d1623),#0d1623 70%);border-top:2px solid var(--c)}.lineup h2{color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bans{display:flex;gap:5px;align-items:center}.bans span{width:25px;height:25px;border:1px solid #35465b;background:#0c1420;border-radius:4px;text-align:center;color:#51657d;font-size:17px;overflow:hidden}.bans img{width:100%;filter:saturate(.4)}.bans small{font-size:10px}.slot{height:41px;margin:5px 0;display:flex;gap:12px;align-items:center;background:#ffffff04;border-radius:5px;border:1px solid #ffffff08;padding:2px 10px 2px 3px}.slot img,.slot i{width:33px;height:33px;border-radius:4px}.slot i{color:#516780;text-align:center;line-height:33px;font-style:normal;background:#172436}.slot small{margin-left:auto;font:11px monospace}.slot.on{border:1px dashed var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 7%,transparent)}.slot.on i{color:inherit}.slot.empty{color:#62758b}.lineup .between:first-child{margin-bottom:10px}.lineup .between:last-child{margin-top:9px}.pool,.right{display:flex;flex-direction:column;min-height:0}.pool{padding:18px 20px 15px}.stage{color:var(--tone);font-size:12px;letter-spacing:1px}.tools{margin:16px 0 13px;gap:6px;flex-wrap:wrap}.tools button{font-size:12px;border:0;color:#a1b2c9;padding:5px 9px}.tools button.active{color:var(--sky);background:#183651}.search{display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:5px 9px;border-radius:6px;background:#0a1320;color:var(--muted);width:41%}input{width:100%;min-width:0;background:none;border:0;outline:none;font-size:13px}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px 9px;align-content:start;overflow:auto;scrollbar-width:thin;scrollbar-color:#354960 transparent;min-height:420px;height:0;flex:1;padding:2px 6px 0 1px}.hero{padding:0;border:0;min-width:0;border-radius:6px;position:relative}.hero img,.box{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:7px;border:1px solid #39475a}.hero span{font-size:11px;display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:#c2cfe0;margin-top:4px}.hero.chosen img{outline:2px solid var(--tone);outline-offset:1px}.hero.chosen span{color:var(--tone)}.hero:disabled{filter:grayscale(1);opacity:.38}.hero:hover img{border-color:white}.hero u{position:absolute;top:4px;right:4px;background:#071222da;color:#fff;font-size:11px;padding:2px 4px;text-decoration:none;border-radius:4px}
+.bottom{padding-top:13px;border-top:1px solid var(--line);margin-top:14px}.primary{background:var(--tone);color:#081422;font-weight:bold;border:none;min-width:120px;padding:10px 17px}.right{background:linear-gradient(155deg,#192335,#0e1826)}.right>div:first-child{padding:17px 17px 14px}.feature{height:175px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:15px 18px;background:#19243a;isolation:isolate}.feature:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0c1523 1%,transparent 95%),linear-gradient(90deg,#0c16259c,transparent 85%),var(--art) center 32%/cover}.feature h2{font-size:26px;letter-spacing:-.7px}.feature small{color:#f9d897}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:13px 18px 17px;border-bottom:1px solid var(--line)}.metrics strong{display:block;font-size:24px;letter-spacing:-.8px}.bar{height:4px;margin-top:6px;background:#273547;border-radius:4px}.bar i{display:block;height:4px;background:var(--color);border-radius:4px}.ranking{padding:12px 15px;flex:1}.rank{display:grid;grid-template-columns:18px 33px 1fr 51px 51px;align-items:center;text-align:left;gap:6px;width:100%;font-size:13px;padding:5px;border:1px solid transparent;margin-top:4px}.rank img{width:32px;border-radius:5px}.rank b{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.rank span{text-align:right;font-variant-numeric:tabular-nums}.rank span:last-child{color:var(--gold)}.rank.sel{background:#253447;border-color:#475669}.rank.head{font-size:11px;color:var(--muted);margin:0}.compare{margin:0 17px 16px;color:#d8e6fa;background:#19263a}.footer{padding:15px 0 0}.footer button{font-size:12px}dialog{background:#111d2e;border:1px solid #394e66;border-radius:14px;padding:22px;color:white;width:min(94vw,520px)}dialog::backdrop{background:#010815bb;backdrop-filter:blur(5px)}dialog h2{font-size:19px}dialog p{margin:15px 0;color:#b8c7db}select{background:#0e1725;border:1px solid #425875;border-radius:6px;padding:10px;max-width:100%;width:100%;margin:7px 0}dialog button{margin-top:10px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:14px 0}.pair>div{background:#0c1523;padding:14px;border-radius:8px}.pair strong{display:block;font-size:24px}.pair img{width:58px;border-radius:7px}.gold{color:var(--gold)}.notice{color:#ffc779;padding:18px}.tiny{font-size:11px;color:#9eb0c7}
+@media(max-width:1140px){.layout{grid-template-columns:23fr 44fr 33fr;gap:10px}.lineup{padding:12px 9px}.pool{padding:14px 12px}#grid{grid-template-columns:repeat(6,minmax(0,1fr))}.bans{gap:3px}.bans span{width:22px;height:22px}}
+@media(max-width:940px){.layout{grid-template-columns:1fr 1fr}.sides{grid-column:1/-1;grid-template-columns:1fr 1fr}.club .logo{width:34px}.club{gap:6px}.slot{height:32px}.slot img,.slot i{width:26px;height:26px;line-height:26px}.tools{gap:2px}header{gap:10px}#grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:670px){.layout{display:flex;flex-direction:column}.right{order:1}.sides{order:2}.pool{order:0}.sides{gap:6px}header{height:auto;flex-wrap:wrap;padding:10px}header h1{font-size:18px}header .badge,.lineup .bans small,.club svg,.hide{display:none}.club b{font-size:14px}.scoreboard{gap:8px}.scoreboard small{font-size:9px}#score strong{font-size:24px}#grid{min-height:310px;grid-template-columns:repeat(5,minmax(0,1fr))}.games button{padding:5px 7px}.footer{flex-wrap:wrap}.slot{gap:6px}.lineup h2{font-size:13px}.lineup small{font-size:10px}.feature{height:190px}.rank{grid-template-columns:20px 36px 1fr 60px 60px}.primary{min-width:92px}.pool .bottom{position:sticky;bottom:0;background:#101a29}.tools button{padding:6px}.club small{letter-spacing:0}}
+#mode{display:block}.rank img{height:32px}.pair>div{min-width:0}@media(max-width:670px){#mode{order:3}.pool{min-height:520px}.bottom{gap:6px}.primary{padding:9px}.slot{padding-right:3px}.slot b{font-size:11px}}
+#grid{flex:none;height:460px;max-height:460px}.pool .bottom{margin-top:auto}#grid{margin-bottom:10px}@media(max-width:670px){#grid{height:330px}}
+</style>
+<header><div class="row"><svg viewBox="0 0 40 36" fill="none" stroke="#6cdeff" stroke-width="4"><path d="M2 32L20 4l18 28H26L16 17M8 23h13"/></svg><h1>Draft<span style="color:var(--sky)">Atlas</span></h1></div><span class="hide muted">BO5 战术室</span><div class="spacer"></div><span class="badge" id="mode"></span><button onclick="settings()">⚙　对局设置</button><button onclick="resetAll()" class="flat">↺ 重置</button></header>
+<main><div class="scoreboard" id="scoreboard"></div><nav class="games" id="games"></nav><div class="steps" id="steps"></div>
+<div class="layout"><section class="sides" id="sides"></section>
+<section class="panel pool"><div class="between"><h2>英雄池　<small id="count"></small></h2><label class="search">⌕<input id="search" placeholder="搜索英雄 / 英文名" oninput="paintGrid()"></label></div>
+<div class="row tools" id="tools"></div><div id="grid"></div>
+<div class="row bottom"><div style="flex:1"><b id="who"></b><br><small id="step"></small></div><button onclick="undo()" id="undo">撤销</button><button class="primary" id="lock" onclick="commit()"></button></div></section>
+<section class="panel right"><div class="between"><h2>战术推荐</h2><select id="coachMode" aria-label="推荐模式" onchange="refresh()"><option value="candidate">Candidate</option><option value="prediction">Prediction</option><option value="strategy">Strategy</option><option value="legacy">原 BO5</option></select><span class="stage" id="tag"></span></div><div id="feat"></div><div class="ranking" id="ranking"></div><button class="compare" id="compare" onclick="compare()">⇄　对比两个方案</button></section></div>
+<div class="between footer"><small id="note"></small><button onclick="historyView()">查看 BP 记录 ↗</button></div></main>
+<dialog id="pop"></dialog>
+<script>
+const roster= [["Aatrox", "Aatrox", "暗裔剑魔", "Fighter"], ["Ahri", "Ahri", "九尾妖狐", "Mage"], ["Akali", "Akali", "离群之刺", "Assassin"], ["Akshan", "Akshan", "影哨", "Marksman"], ["Alistar", "Alistar", "牛头酋长", "Tank"], ["Ambessa", "Ambessa", "铁血狼母", "Fighter"], ["Amumu", "Amumu", "殇之木乃伊", "Tank"], ["Anivia", "Anivia", "冰晶凤凰", "Mage"], ["Annie", "Annie", "黑暗之女", "Mage"], ["Aphelios", "Aphelios", "残月之肃", "Marksman"], ["Ashe", "Ashe", "寒冰射手", "Marksman"], ["AurelionSol", "Aurelion Sol", "铸星龙王", "Mage"], ["Aurora", "Aurora", "双界灵兔", "Mage"], ["Azir", "Azir", "沙漠皇帝", "Mage"], ["Bard", "Bard", "星界游神", "Support"], ["Belveth", "Bel'Veth", "虚空女皇", "Fighter"], ["Blitzcrank", "Blitzcrank", "蒸汽机器人", "Tank"], ["Brand", "Brand", "复仇焰魂", "Mage"], ["Braum", "Braum", "弗雷尔卓德之心", "Tank"], ["Briar", "Briar", "狂厄蔷薇", "Fighter"], ["Caitlyn", "Caitlyn", "皮城女警", "Marksman"], ["Camille", "Camille", "青钢影", "Fighter"], ["Cassiopeia", "Cassiopeia", "魔蛇之拥", "Mage"], ["Chogath", "Cho'Gath", "虚空恐惧", "Tank"], ["Corki", "Corki", "英勇投弹手", "Marksman"], ["Darius", "Darius", "诺克萨斯之手", "Fighter"], ["Diana", "Diana", "皎月女神", "Fighter"], ["Draven", "Draven", "荣耀行刑官", "Marksman"], ["DrMundo", "Dr. Mundo", "祖安狂人", "Tank"], ["Ekko", "Ekko", "时间刺客", "Assassin"], ["Elise", "Elise", "蜘蛛女皇", "Assassin"], ["Evelynn", "Evelynn", "痛苦之拥", "Assassin"], ["Ezreal", "Ezreal", "探险家", "Marksman"], ["Fiddlesticks", "Fiddlesticks", "远古恐惧", "Mage"], ["Fiora", "Fiora", "无双剑姬", "Fighter"], ["Fizz", "Fizz", "潮汐海灵", "Assassin"], ["Galio", "Galio", "正义巨像", "Tank"], ["Gangplank", "Gangplank", "海洋之灾", "Fighter"], ["Garen", "Garen", "德玛西亚之力", "Fighter"], ["Gnar", "Gnar", "迷失之牙", "Fighter"], ["Gragas", "Gragas", "酒桶", "Fighter"], ["Graves", "Graves", "法外狂徒", "Marksman"], ["Gwen", "Gwen", "灵罗娃娃", "Fighter"], ["Hecarim", "Hecarim", "战争之影", "Fighter"], ["Heimerdinger", "Heimerdinger", "大发明家", "Mage"], ["Hwei", "Hwei", "异画师", "Mage"], ["Illaoi", "Illaoi", "海兽祭司", "Fighter"], ["Irelia", "Irelia", "刀锋舞者", "Fighter"], ["Ivern", "Ivern", "翠神", "Support"], ["Janna", "Janna", "风暴之怒", "Support"], ["JarvanIV", "Jarvan IV", "德玛西亚皇子", "Fighter"], ["Jax", "Jax", "武器大师", "Fighter"], ["Jayce", "Jayce", "未来守护者", "Fighter"], ["Jhin", "Jhin", "戏命师", "Marksman"], ["Jinx", "Jinx", "暴走萝莉", "Marksman"], ["Kaisa", "Kai'Sa", "虚空之女", "Marksman"], ["Kalista", "Kalista", "复仇之矛", "Marksman"], ["Karma", "Karma", "天启者", "Mage"], ["Karthus", "Karthus", "死亡颂唱者", "Mage"], ["Kassadin", "Kassadin", "虚空行者", "Assassin"], ["Katarina", "Katarina", "不祥之刃", "Assassin"], ["Kayle", "Kayle", "正义天使", "Mage"], ["Kayn", "Kayn", "影流之镰", "Fighter"], ["Kennen", "Kennen", "狂暴之心", "Mage"], ["Khazix", "Kha'Zix", "虚空掠夺者", "Assassin"], ["Kindred", "Kindred", "永猎双子", "Marksman"], ["Kled", "Kled", "暴怒骑士", "Fighter"], ["KogMaw", "Kog'Maw", "深渊巨口", "Marksman"], ["KSante", "K'Sante", "纳祖芒荣耀", "Tank"], ["Leblanc", "LeBlanc", "诡术妖姬", "Assassin"], ["LeeSin", "Lee Sin", "盲僧", "Fighter"], ["Leona", "Leona", "曙光女神", "Tank"], ["Lillia", "Lillia", "含羞蓓蕾", "Fighter"], ["Lissandra", "Lissandra", "冰霜女巫", "Mage"], ["Lucian", "Lucian", "圣枪游侠", "Marksman"], ["Lulu", "Lulu", "仙灵女巫", "Support"], ["Lux", "Lux", "光辉女郎", "Mage"], ["Malphite", "Malphite", "熔岩巨兽", "Tank"], ["Malzahar", "Malzahar", "虚空先知", "Mage"], ["Maokai", "Maokai", "扭曲树精", "Tank"], ["MasterYi", "Master Yi", "无极剑圣", "Fighter"], ["Mel", "Mel", "流光镜影", "Mage"], ["Milio", "Milio", "明烛", "Support"], ["MissFortune", "Miss Fortune", "赏金猎人", "Marksman"], ["MonkeyKing", "Wukong", "齐天大圣", "Fighter"], ["Mordekaiser", "Mordekaiser", "铁铠冥魂", "Fighter"], ["Morgana", "Morgana", "堕落天使", "Support"], ["Naafiri", "Naafiri", "百裂冥犬", "Assassin"], ["Nami", "Nami", "唤潮鲛姬", "Support"], ["Nasus", "Nasus", "沙漠死神", "Fighter"], ["Nautilus", "Nautilus", "深海泰坦", "Tank"], ["Neeko", "Neeko", "万花通灵", "Mage"], ["Nidalee", "Nidalee", "狂野女猎手", "Assassin"], ["Nilah", "Nilah", "不羁之悦", "Fighter"], ["Nocturne", "Nocturne", "永恒梦魇", "Fighter"], ["Nunu", "Nunu & Willump", "雪原双子", "Tank"], ["Olaf", "Olaf", "狂战士", "Fighter"], ["Orianna", "Orianna", "发条魔灵", "Mage"], ["Ornn", "Ornn", "山隐之焰", "Tank"], ["Pantheon", "Pantheon", "不屈之枪", "Fighter"], ["Poppy", "Poppy", "圣锤之毅", "Tank"], ["Pyke", "Pyke", "血港鬼影", "Support"], ["Qiyana", "Qiyana", "元素女皇", "Assassin"], ["Quinn", "Quinn", "德玛西亚之翼", "Marksman"], ["Rakan", "Rakan", "幻翎", "Support"], ["Rammus", "Rammus", "披甲龙龟", "Tank"], ["RekSai", "Rek'Sai", "虚空遁地兽", "Fighter"], ["Rell", "Rell", "镕铁少女", "Tank"], ["Renata", "Renata Glasc", "炼金男爵", "Support"], ["Renekton", "Renekton", "荒漠屠夫", "Fighter"], ["Rengar", "Rengar", "傲之追猎者", "Assassin"], ["Riven", "Riven", "放逐之刃", "Fighter"], ["Rumble", "Rumble", "机械公敌", "Fighter"], ["Ryze", "Ryze", "符文法师", "Mage"], ["Samira", "Samira", "沙漠玫瑰", "Marksman"], ["Sejuani", "Sejuani", "北地之怒", "Tank"], ["Senna", "Senna", "涤魂圣枪", "Support"], ["Seraphine", "Seraphine", "星籁歌姬", "Support"], ["Sett", "Sett", "腕豪", "Fighter"], ["Shaco", "Shaco", "恶魔小丑", "Assassin"], ["Shen", "Shen", "暮光之眼", "Tank"], ["Shyvana", "Shyvana", "龙血武姬", "Fighter"], ["Singed", "Singed", "炼金术士", "Tank"], ["Sion", "Sion", "亡灵战神", "Tank"], ["Sivir", "Sivir", "战争女神", "Marksman"], ["Skarner", "Skarner", "上古领主", "Tank"], ["Smolder", "Smolder", "炽炎雏龙", "Marksman"], ["Sona", "Sona", "琴瑟仙女", "Support"], ["Soraka", "Soraka", "众星之子", "Support"], ["Swain", "Swain", "诺克萨斯统领", "Mage"], ["Sylas", "Sylas", "解脱者", "Mage"], ["Syndra", "Syndra", "暗黑元首", "Mage"], ["TahmKench", "Tahm Kench", "河流之王", "Tank"], ["Taliyah", "Taliyah", "岩雀", "Mage"], ["Talon", "Talon", "刀锋之影", "Assassin"], ["Taric", "Taric", "瓦洛兰之盾", "Support"], ["Teemo", "Teemo", "迅捷斥候", "Marksman"], ["Thresh", "Thresh", "魂锁典狱长", "Support"], ["Tristana", "Tristana", "麦林炮手", "Marksman"], ["Trundle", "Trundle", "巨魔之王", "Fighter"], ["Tryndamere", "Tryndamere", "蛮族之王", "Fighter"], ["TwistedFate", "Twisted Fate", "卡牌大师", "Mage"], ["Twitch", "Twitch", "瘟疫之源", "Marksman"], ["Udyr", "Udyr", "兽灵行者", "Fighter"], ["Urgot", "Urgot", "无畏战车", "Fighter"], ["Varus", "Varus", "惩戒之箭", "Marksman"], ["Vayne", "Vayne", "暗夜猎手", "Marksman"], ["Veigar", "Veigar", "邪恶小法师", "Mage"], ["Velkoz", "Vel'Koz", "虚空之眼", "Mage"], ["Vex", "Vex", "愁云使者", "Mage"], ["Vi", "Vi", "皮城执法官", "Fighter"], ["Viego", "Viego", "破败之王", "Fighter"], ["Viktor", "Viktor", "奥术先驱", "Mage"], ["Vladimir", "Vladimir", "猩红收割者", "Mage"], ["Volibear", "Volibear", "不灭狂雷", "Fighter"], ["Warwick", "Warwick", "祖安怒兽", "Fighter"], ["Xayah", "Xayah", "逆羽", "Marksman"], ["Xerath", "Xerath", "远古巫灵", "Mage"], ["XinZhao", "Xin Zhao", "德邦总管", "Fighter"], ["Yasuo", "Yasuo", "疾风剑豪", "Fighter"], ["Yone", "Yone", "封魔剑魂", "Fighter"], ["Yorick", "Yorick", "牧魂人", "Fighter"], ["Yunara", "Yunara", "不破之誓", "Marksman"], ["Yuumi", "Yuumi", "魔法猫咪", "Support"], ["Zac", "Zac", "生化魔人", "Tank"], ["Zed", "Zed", "影流之主", "Assassin"], ["Zeri", "Zeri", "祖安花火", "Marksman"], ["Ziggs", "Ziggs", "爆破鬼才", "Mage"], ["Zilean", "Zilean", "时光守护者", "Support"], ["Zoe", "Zoe", "暮光星灵", "Mage"], ["Zyra", "Zyra", "荆棘之兴", "Mage"]]
+const covers= ["Caitlyn", "Jinx", "Vi", "Leona", "Thresh", "Orianna", "Ahri", "Aatrox", "Ezreal", "Akali", "Azir", "Rakan", "Ashe"]
+const $=id=>document.getElementById(id), demo=document.documentElement.dataset.mode==='demo'
+const seq=[...'01010101100110101001'], pick=i=>i>=6&&i<12||i>=16, colors=['var(--sky)','var(--rose)']
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,''), pct=x=>x==null?'—':(100*x).toFixed(1)+'%'
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const catalog=new Map(roster.flatMap(r=>[r[0],r[1]].map(n=>[norm(n),r])))
+const cdn='https://ddragon.leagueoflegends.com/cdn/'
+let matches=[{teams:[{id:'FW',name:'Frost Wolves'},{id:'EF',name:'Ember Foxes'}]}]
+let teams=[],pool=[],byId={},games=[],actions=[],first=0,samples=8,index=0,choice,rows=[],filter='',version=0
+const side=i=>Number(seq[i])^first, firstName=()=>first?'red':'blue'
+const wins=t=>games.filter(g=>g.winner===t.id).length, over=()=>teams.some(t=>wins(t)===3)
+const spent=()=>new Set(games.flatMap(g=>g.actions.filter((_,i)=>pick(i))))
+const pic=h=>h.key?'<img alt="'+esc(h.name)+'" src="'+(demo?'art/':cdn+'15.15.1/img/champion/')+h.key+'.png">':'<i>?</i>'
+const modal=(title,html)=>{ $('pop').innerHTML='<div class="between"><h2>'+title+'</h2><button onclick="$(\'pop\').close()">✕</button></div>'+html;$('pop').showModal() }
+async function api(path,body){
+ const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ const obj=await res.json()
+ if(!res.ok)throw Error(JSON.stringify(obj.detail))
+ return obj
+}
+async function start(k=0,f=0,example=false){
+ const v=++version
+ try{
+ const data=demo?Object.fromEntries(roster.map(r=>[r[0],r[1]])):await api('pool/'+matches[k].id)
+ if(v!==version)return
+ index=k;teams=matches[k].teams;games=[];first=f
+ pool=Object.entries(data).map(([id,en],i)=>{
+ const [key,,name=en,role]=catalog.get(norm(en))||[]
+ return {id,key,name,en,role,i}
+ })
+ byId=Object.fromEntries(pool.map(h=>[h.id,h]))
+ actions=example?'Azir Vi Ashe Leona Rakan Caitlyn Aatrox Ezreal Thresh'.split(' '):[]
+ filter='';refresh()
+ }catch(e){modal('无法加载对局','<p>'+esc(e.message)+'</p><button onclick="location.reload()">重试</button>')}
+}
+function club(t,i){
+ const d=i?'M3 5L25 14L34 5L31 18L48 10L36 32L25 46L12 32ZM13 19L23 31L21 22ZM37 19L27 31L29 22Z':'M3 4L17 11L25 7L33 11L47 4L42 25L25 46L8 25ZM10 15L17 29L25 38L33 29L40 15L25 25Z'
+ return `<div class="club"><div><b>${esc(t.name)}</b><small>${i?'RED SIDE':'BLUE SIDE'} · ${i===first?'先手':'后手'}</small></div><svg class="logo" viewBox="0 0 50 50"><path fill="currentColor" fill-rule="evenodd" d="${d}"/></svg></div>`
+}
+function lineup(t,j){
+ let slots='',bans='',n=0
+ seq.forEach((_,i)=>{
+ if(side(i)!==j)return
+ const h=byId[actions[i]],active=i===actions.length&&!over()
+ if(pick(i))slots+=`<div class="slot ${active?'on':h?'':'empty'}">${h?pic(h):'<i>＋</i>'}<b>${h?esc(h.name):active?'正在选择':'待选择'}</b><small>P${++n}</small></div>`
+ else bans+=`<span style="${active?'border-color:var(--c)':''}">${h?pic(h):'⊘'}</span>`
+ })
+ return `<div class="panel lineup" style="--c:${colors[j]}"><div class="between"><h2>${esc(t.name)}</h2><small>${j?'红方':'蓝方'}</small></div>${slots}<div class="bans"><small>BAN</small>${bans}</div></div>`
+}
+const roles={全部:'',战士:'Fighter',法师:'Mage',射手:'Marksman',辅助:'Support',坦克:'Tank',刺客:'Assassin',跨局锁定:'locked'}
+function paintGrid(){
+ $('tools').innerHTML=Object.entries(roles).map(([n,r])=>`<button class="${filter===r?'active':''}" onclick="filter='${r}';paintGrid();$('grid').scrollTop=0">${n}</button>`).join('')
+ const used=spent(),q=$('search').value.trim().toLowerCase()
+ $('count').textContent=(pool.length-used.size-actions.length)+' 可用'
+ const options=pool.filter(h=>(!filter||(filter==='locked'?used.has(h.id):filter===h.role))&&(h.name+h.en+h.key).toLowerCase().includes(q))
+ $('grid').innerHTML=options.map(h=>{
+ const flag=used.has(h.id)?'锁':actions.includes(h.id)?pick(actions.indexOf(h.id))?'选':'禁':''
+ return `<button title="${esc(h.en)}" class="hero ${choice===h?'chosen':''}" onclick="selectHero(${h.i})" ${flag||over()||actions.length===20?'disabled':''}>${pic(h)}<span>${esc(h.name)}</span>${flag?'<u>'+flag+'</u>':''}</button>`
+ }).join('')||'<small style="grid-column:1/-1">没有匹配的英雄</small>'
+}
+function selectHero(i){
+ choice=pool[i];paintGrid()
+ const n=actions.length,done=over()||n===20
+ $('lock').disabled=!done&&!choice
+ $('lock').textContent=over()?'查看战报':done?'记录胜方':(pick(n)?'锁定':'禁用')+(choice?' '+choice.name:'')
+ const r=rows.find(x=>x.h===choice)
+ const h=choice||rows[0]?.h
+ const art=h?.key?((demo?covers.includes(h.key)?'art/'+h.key+'.jpg':'art/'+h.key+'.png':cdn+'img/champion/splash/'+h.key+'_0.jpg')):null
+ if(h)$('feat').innerHTML=`<div class="feature" style="--art:${art?"url('"+art+"')":"none"}"><small>${r?'推荐 #'+(rows.indexOf(r)+1):'手动选择'}　·　${pick(n)?'PICK':'BAN'}</small><h2>${esc(h.name)}</h2><span>${esc(h.en)}</span></div>`+(r?['本局胜率','系列赛胜率'].map((label,j)=>{
+ const x=pct(j?r.series_win:r.game_win)
+ return `<div><small>${label}</small><strong>${x}</strong><div class="bar"><i style="--color:${j?'var(--gold)':'var(--tone)'};width:${x}"></i></div></div>`
+ }).join('').replace(/^/,'<div class="metrics">')+'</div>':'<p class="notice">该英雄暂无胜率估计</p>')
+ $('ranking').innerHTML=rows.length?`<div class="rank head"><div>#</div><div></div><div>英雄</div><span>本局</span><span>系列赛</span></div>`+rows.map(({h,game_win,series_win},j)=>`<button class="rank ${choice===h?'sel':''}" onclick="selectHero(${h.i})"><small>${j+1}</small>${pic(h)}<b>${esc(h.name)}</b><span>${pct(game_win)}</span><span>${pct(series_win)}</span></button>`).join(''):''
+ if(r?.reasons) $('feat').insertAdjacentHTML('beforeend','<p class="notice">'+r.reasons.map(esc).join(' · ')+'</p>')
+ $('compare').disabled=rows.length<2
+}
+function simulate(){
+ const free=pool.filter(h=>!spent().has(h.id)&&!actions.includes(h.id))
+ const fav=['Ahri','Jinx','Akali','Orianna',...covers]
+ const sorted=[...new Set([...fav.map(k=>free.find(h=>h.key===k)).filter(Boolean),...free])]
+ const n=actions.length,off=n===9?0:(n+games.length*3)%Math.min(12,sorted.length)
+ const a=wins(teams[side(n)]),b=wins(teams[1-side(n)])
+ function value(x,y){return x===3?1:y===3?0:.5*(value(x+1,y)+value(x,y+1))}
+ return sorted.slice(off,off+5).map((h,i)=>{
+ const game_win=[.547,.556,.529,.521,.503][i]
+ return {h,game_win,series_win:game_win*value(a+1,b)+(1-game_win)*value(a,b+1)+(a===2&&b===2?0:[.022,.008,.005,-.002,-.01][i])}
+ }).sort((x,y)=>y.series_win-x.series_win)
+}
+async function refresh(){
+ const v=++version,n=actions.length,j=side(n),done=n===20||over()
+ document.body.style.setProperty('--tone',colors[j])
+ $('mode').textContent=demo?'模拟演示 · 示例数值':'P5 · '+matches[index].patch+' · '+samples+' 次采样'
+ $('scoreboard').innerHTML=club(teams[0],0)+'<div id="score"><strong>'+teams.map(wins).join(' : ')+'</strong><small>FEARLESS · BO5</small></div>'+club(teams[1],1)
+ $('games').innerHTML=Array.from({length:5},(_,i)=>`<button class="${games[i]?'won':i===games.length&&!over()?'now':''}" ${games[i]?'onclick="historyView('+i+')"':i>games.length||over()?'disabled':''}>GAME ${i+1}${games[i]?' ✓':''}</button>`).join('')
+ $('steps').innerHTML=seq.map((_,i)=>`<i class="${over()||i<n?'done':i===n?'active':''}" style="--c:${colors[side(i)]}" title="${i+1} · ${pick(i)?'Pick':'Ban'}"></i>`).join('')
+ $('sides').innerHTML=teams.map(lineup).join('')
+ $('who').textContent=over()?teams.find(t=>wins(t)===3).name+' 获胜':done?'BP 已完成':(j?'红方':'蓝方')+(pick(n)?'选择':'禁用')
+ $('step').textContent=done?'三胜制':'第 '+(n+1)+' / 20 手'
+ $('tag').textContent=done?'已完成':(n>=12?'第二轮':'第一轮')+(pick(n)?' PICK':' BAN')
+ $('note').textContent='无畏征召 · 已锁定 '+spent().size+' 位英雄 · 跨局释放 Ban'+(demo?' · 胜率仅供演示':' · 当前操作方视角')
+ $('search').value='';$('grid').scrollTop=0;$('undo').disabled=!games.length&&!n
+ rows=[];selectHero(-1)
+ $('feat').innerHTML='<div class="notice">'+(over()?'系列赛结束，可查看各局记录。':done?'请记录本局胜方。':'正在计算，首次加载需训练历史模型，实测约27秒；请等待，后续操作复用缓存…')+'</div>'
+ if(done)return
+ try{
+ const result=demo?simulate():(await api($('coachMode').value==='legacy'?'plan':'coach',{mode:$('coachMode').value,match:matches[index].id,first:firstName(),actions,previous_games:games,samples})).recommendations.map(r=>({...r,h:byId[r.champion_id]})).filter(r=>r.h).slice(0,5)
+ if(v!==version)return
+ if(!result.length)throw Error('无候选英雄')
+ rows=result;selectHero((choice||rows[0].h).i)
+ }catch(e){if(v===version)$('ranking').innerHTML='<p>'+esc(e.message)+'</p><button onclick="refresh()">重新计算</button>'}
+}
+function commit(){
+ if(over())return historyView()
+ if(actions.length===20)return modal('记录第 '+(games.length+1)+' 局结果','<p>下一局先手</p>'+firstSelect()+teams.map((t,i)=>`<button onclick="finish(${i})">${esc(t.name)} 胜</button>`).join(''))
+ if(choice&&!spent().has(choice.id)&&!actions.includes(choice.id)){actions.push(choice.id);filter='';refresh()}
+}
+function finish(j){
+ games.push({teams:teams.map(t=>t.id),first:firstName(),actions,winner:teams[j].id})
+ if(!over()){actions=[];first=+$('first').value}
+ $('pop').close();refresh()
+}
+function undo(){
+ if(over()||!actions.length&&games.length){
+ const g=games.pop();actions=g.actions;first=+(g.first==='red')
+ }else actions.pop()
+ filter='';refresh()
+}
+function firstSelect(){return '<select id="first"><option value="0">蓝方先手</option><option value="1" '+(first?'selected':'')+'>红方先手</option></select>'}
+function settings(){
+ modal('对局设置','<p>更改对局或先手会重开系列赛。</p><select id="match" onchange="players()">'+matches.map((m,i)=>`<option value="${i}" ${i===index?'selected':''}>${esc(m.date||'演示')} · ${esc(m.teams.map(t=>t.name).join(' / '))} · ${esc(m.patch||'模拟阵容')}</option>`).join('')+'</select><div class="tiny" id="players"></div>'+firstSelect()+(demo?'':'采样次数<select id="samples">'+[8,32,64,128].map(x=>`<option ${x===samples?'selected':''}>${x}</option>`).join('')+'</select>')+'<button class="primary" onclick="applySettings()">应用设置</button>')
+ players()
+}
+function players(){$('players').innerHTML=matches[+$('match').value].teams.map(t=>esc(t.players?.join(' · ')||'')).join('<br>')}
+function applySettings(){
+ const k=+$('match').value,f=+$('first').value
+ if(!demo)samples=+$('samples').value
+ $('pop').close()
+ if(k!==index||f!==first)start(k,f)
+ else refresh()
+}
+function resetAll(){modal('重置系列赛','<p>将清空所有比分和 BP 记录。</p><button onclick="$(\'pop\').close();start(index,first)">从第 1 手开始</button>'+(demo?'<button onclick="$(\'pop\').close();start(0,0,true)">恢复示例</button>':''))}
+function historyView(i){
+ const all=games.concat(over()?[]:[{actions,first:firstName()}])
+ modal('BP 记录',all.map((g,k)=>i!=null&&i!==k?'':`<p>GAME ${k+1}　${esc(teams.find(t=>t.id===g.winner)?.name||'进行中')}${g.winner?' 胜':''}</p>`+g.actions.map((id,n)=>{const j=Number(seq[n])^+(g.first==='red');return `<div style="color:${colors[j]}">${n+1} · ${esc(teams[j].name)}　${pick(n)?'Pick':'Ban'}　${esc(byId[id].name)}</div>`}).join('')).join(''))
+}
+function compare(){
+ modal('方案对比',`<p>${demo?'演示数值，仅展示交互流程':'当前操作方视角 · 模拟估计有抽样误差'}</p><div class="pair">${[0,1].map(i=>`<div><select id="opt${i}" onchange="diff()">${rows.map(({h},k)=>`<option value="${k}" ${i===k?'selected':''}>${esc(h.name)}</option>`).join('')}</select><div id="val${i}"></div></div>`).join('')}</div><p id="delta"></p>`)
+ diff()
+}
+function diff(){
+ const pair=[0,1].map(i=>rows[+$('opt'+i).value])
+ pair.forEach(({h,game_win,series_win},i)=>{$("val"+i).innerHTML=pic(h)+`<br>本局<strong>${pct(game_win)}</strong>系列赛<strong class="gold">${pct(series_win)}</strong><button onclick="selectHero(${h.i});document.getElementById('pop').close()">选择</button>`})
+ $("delta").textContent=pair.some(r=>r.series_win==null)?"当前模式不估计系列赛胜率":"左侧相较右侧，系列赛胜率差 "+((pair[0].series_win-pair[1].series_win)*100).toFixed(2)+" 个百分点"
+}
+async function init(){
+ try{if(!demo)matches=await api('matches');await start(0,0,demo)}
+ catch(e){modal('无法读取历史数据','<p>请检查本地数据目录及 API 服务。</p><button onclick="location.reload()">重试</button>')}
+}
+init()
+</script></html>

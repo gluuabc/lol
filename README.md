@@ -81,3 +81,8 @@ For N eligible observations and W wins, the raw win rate is W/N and the displaye
 For an on-demand view, call `draftatlas.analysis.on_demand(Paths.load(), FilterSpec(...), manifest_id)` with the local input manifest ID. `FilterSpec` accepts exact patch strings, side, game number, team, player, verified position and UTC date bounds. Player and position filters return player-grain statistics. Team and side filters preserve the complete opposing lineup for directional matchup calculations.
 
 The actual run is recorded in `data/reports/FINAL_VALIDATION.md` and `data/reports/validation.json`. Use `data/manifests/run_manifest.json` to identify sources, configuration and stage provenance. Notebook figures are in `data/reports/` and executed copies are under `data/executed_notebooks/`. The two event feeds are a bounded draft reconciliation exercise. Full draft-action ingestion, early-game time series, expert tactical feature review, a single-game evaluator and multi-game optimization are future work.
+
+
+## Local AI Coach
+
+With authorized local data and the existing virtual environment, install `fastapi uvicorn httpx` and run `python -m draftatlas.board_api`. Candidate is the default single-game profile; Prediction, Strategy and the original BO5 planner are selectable. See [coach delivery and validation](docs/COACH_DELIVERY.md) for the full HTTP replay, independent evaluation protocol and draft PR checklist. Keep all real-data outputs local.

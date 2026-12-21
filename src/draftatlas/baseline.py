@@ -42,7 +42,7 @@ def splits(games):
             continue
         test = games.loc[games.series_id.isin(evaluation.series_id)]
         candidates = series.loc[series["first"].lt(start)]
-        train_series = candidates.loc[candidates["last"].lt(test.started_at.min())]
+        train_series = candidates.loc[candidates["last"].lt(test.started_at.min() - pd.Timedelta(hours=6))]
         train = games.loc[games.series_id.isin(train_series.series_id)]
         yield fold, train, test, len(candidates) - len(train_series)
 
