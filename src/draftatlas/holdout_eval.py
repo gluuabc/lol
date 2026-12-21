@@ -207,22 +207,31 @@ def git_state():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--test-start", required=True, help="UTC, inclusive")
-    p.add_argument("--test-end", required=True, help="UTC, exclusive")
+    p.add_argument("--test-start", help="UTC, inclusive")
+    p.add_argument("--test-end", help="UTC, exclusive")
+    p.add_argument("--dev-window", action="store_true",
+                   help="Score the latest --latest development series instead of a holdout window. Bypasses the "
+                        "overlap check on purpose, for a same-protocol dev comparison only; writes reports/holdout_dev/")
+    p.add_argument("--latest", type=int, default=50, help="Development window size (with --dev-window only)")
     p.add_argument("--train", type=int, default=80)
     p.add_argument("--samples", type=int, default=8)
     p.add_argument("--max-series", type=int, help="Score only the first N held series (timing runs)")
     p.add_argument("--skip-tests", action="store_true", help="Skip the pre-flight unit tests")
     a = p.parse_args()
-    if min(a.train, a.samples, a.max_series or 1) < 1:
+    if min(a.train, a.samples, a.latest, a.max_series or 1) < 1:
         p.error("Positive counts required")
+    if a.dev_window == bool(a.test_start or a.test_end) or (not a.dev_window and not (a.test_start and a.test_end)):
+        p.error("Give either --test-start and --test-end, or --dev-window alone")
     if not a.skip_tests:
         # real_data tests are excluded: the roles gate needs reviewed evidence the holdout path does not use.
         subprocess.run([sys.executable, "-m", "pytest", "tests/", "-q", "-m", "not real_data"], check=True)
     replay.init()
     players, teams = replay.players, replay.teams
-    window = held_window(players, pd.Timestamp(a.test_start, tz="UTC"), pd.Timestamp(a.test_end, tz="UTC"))
-    check_split(players, window)
+    if a.dev_window:
+        window = development_window(players, a.latest)  # overlap check deliberately bypassed
+    else:
+        window = held_window(players, pd.Timestamp(a.test_start, tz="UTC"), pd.Timestamp(a.test_end, tz="UTC"))
+        check_split(players, window)
     held = window.head(a.max_series) if a.max_series else window
 
     clock = time.perf_counter()
@@ -260,7 +269,10 @@ def main():
 
     result = dict(
         settings=vars(a), code=git_state(), primary_comparison=PRIMARY,
-        window=dict(test_start=a.test_start, test_end=a.test_end, series_in_window=len(window),
+        window_type="development (--dev-window: overlap check bypassed; NOT a holdout result)"
+                    if a.dev_window else "holdout",
+        window=dict(test_start=a.test_start or str(window.min()), test_end=a.test_end or str(window.max()),
+                    series_in_window=len(window),
                     series_attempted=len(held), series_scored=scored,
                     games_scored=len({r["id"][1] for r in rows}), decisions=len(rows),
                     first_held_start=str(window.min()), frozen_training_cutoff=str(window.min() - GAP),
@@ -276,11 +288,14 @@ def main():
             "Only candidate_vs_popularity_overall top5 is pre-specified; every other comparison is exploratory.",
             "Not a prospective test; the win model's C may have been chosen on folds covering this window.",
         ])
-    out = replay.paths.output / "reports" / "holdout"
+    if a.dev_window:
+        result["notes"].insert(0, "DEVELOPMENT WINDOW: these series were used for model selection; "
+                                  "results are optimistic and only for same-protocol comparison with the holdout.")
+    out = replay.paths.output / "reports" / ("holdout_dev" if a.dev_window else "holdout")
     out.mkdir(parents=True, exist_ok=True)
     (out / "decisions.json").write_text(json.dumps(rows))
     (out / "summary.json").write_text(json.dumps(result, indent=2))
-    print(json.dumps({k: result[k] for k in ("window", "skipped", "timing")}, indent=2))
+    print(json.dumps({k: result[k] for k in ("window_type", "window", "skipped", "timing")}, indent=2))
 
 
 if __name__ == "__main__":
